@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Subway Surfers — No Coin Records</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+       ✏️  PALETTE & VARIABLES  —  Modifiable rapidement
+    ========================================================= */
+    :root {
+      --neon-yellow : #FFE500;
+      --neon-pink   : #FF2D78;
+      --neon-cyan   : #00F0FF;
+      --neon-green  : #39FF14;
+      --bg-dark     : #080b14;
+      --bg-panel    : rgba(10, 15, 30, 0.75);
+      --card-border : rgba(255, 229, 0, 0.18);
+      --text-main   : #f0f4ff;
+      --text-dim    : rgba(200, 210, 240, 0.55);
+      --gold        : #FFD700;
+      --silver      : #C0C8D8;
+      --bronze      : #CD7F32;
+      --rank1-glow  : #FFE500;
+      --rank2-glow  : #C0C8D8;
+      --rank3-glow  : #CD8C3A;
+      --font-title  : 'Bebas Neue', sans-serif;
+      --font-body   : 'Rajdhani', sans-serif;
+      --font-mono   : 'Orbitron', sans-serif;
+    }
+
+    /* =========================================================
+       BASE
+    ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* =========================================================
+       CANVAS BACKGROUND (animated city + rails)
+    ========================================================= */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      opacity: .45;
+    }
+
+    /* =========================================================
+       NAVBAR
+    ========================================================= */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      background: rgba(5, 8, 18, 0.72);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255,229,0,.12);
+    }
+
+    .nav-logo {
+      font-family: var(--font-title);
+      font-size: 1.6rem;
+      letter-spacing: .08em;
+      background: linear-gradient(90deg, var(--neon-yellow), var(--neon-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      filter: drop-shadow(0 0 8px rgba(255,229,0,.55));
+    }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: .58rem;
+      letter-spacing: .15em;
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+      border-radius: 3px;
+      padding: 3px 8px;
+      text-transform: uppercase;
+      box-shadow: 0 0 10px rgba(0,240,255,.3);
+      animation: pulse-badge 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-badge {
+      0%,100% { opacity: 1; box-shadow: 0 0 10px rgba(0,240,255,.3); }
+      50%      { opacity: .7; box-shadow: 0 0 20px rgba(0,240,255,.6); }
+    }
+
+    /* =========================================================
+       HERO SECTION
+    ========================================================= */
+    .hero {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 140px 1.5rem 80px;
+      gap: 1.2rem;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: .7rem;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: var(--neon-pink);
+      filter: drop-shadow(0 0 8px var(--neon-pink));
+      animation: fadeDown .8s ease both;
+    }
+
+    .hero-title {
+      font-family: var(--font-title);
+      font-size: clamp(3rem, 9vw, 7.5rem);
+      line-height: .92;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+      animation: fadeDown .9s .1s ease both;
+    }
+
+    .hero-title .line1 { color: var(--text-main); }
+
+    .hero-title .line2 {
+      background: linear-gradient(90deg, var(--neon-yellow) 0%, var(--neon-pink) 60%, var(--neon-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 22px rgba(255,229,0,.5));
+    }
+
+    .hero-sub {
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      letter-spacing: .05em;
+      max-width: 520px;
+      animation: fadeDown 1s .2s ease both;
+    }
+
+    .hero-divider {
+      width: 120px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon-yellow), var(--neon-pink), transparent);
+      border-radius: 2px;
+      animation: fadeDown 1s .3s ease both;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      animation: fadeDown 1s .4s ease both;
+    }
+
+    .hero-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .hero-stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--neon-yellow);
+      filter: drop-shadow(0 0 10px rgba(255,229,0,.6));
+    }
+
+    .hero-stat-label {
+      font-size: .72rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* =========================================================
+       LEADERBOARD SECTION
+    ========================================================= */
+    .section-leaderboard {
+      position: relative;
+      z-index: 2;
+      padding: 20px 1rem 100px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-title {
+      font-family: var(--font-title);
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      letter-spacing: .06em;
+      color: var(--text-main);
+      position: relative;
+      display: inline-block;
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon-pink), transparent);
+    }
+
+    .section-sub {
+      margin-top: 1rem;
+      font-size: .85rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* =========================================================
+       LEADERBOARD CARDS
+    ========================================================= */
+    .leaderboard {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .record-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      align-items: center;
+      gap: 1.2rem;
+      padding: 1.1rem 1.6rem;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+      cursor: default;
+      transition: transform .28s cubic-bezier(.34,1.4,.64,1),
+                  box-shadow .28s ease,
+                  border-color .28s ease;
+      animation: slideUp .6s calc(var(--i) * 0.07s) ease both;
+    }
+
+    .record-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, rgba(255,255,255,.025) 0%, transparent 60%);
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    /* Left accent bar */
+    .record-card::after {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent-color, var(--neon-yellow));
+      border-radius: 3px 0 0 3px;
+      opacity: .7;
+    }
+
+    .record-card:hover {
+      transform: translateY(-4px) scale(1.012);
+      box-shadow: 0 12px 40px rgba(0,0,0,.55),
+                  0 0 30px color-mix(in srgb, var(--accent-color, var(--neon-yellow)) 25%, transparent);
+      border-color: color-mix(in srgb, var(--accent-color, var(--neon-yellow)) 45%, transparent);
+    }
+
+    /* Rank variants */
+    .record-card[data-rank="1"] {
+      --accent-color: var(--neon-yellow);
+      background: linear-gradient(110deg, rgba(255,229,0,.08) 0%, rgba(10,15,30,.8) 60%);
+      border-color: rgba(255,229,0,.3);
+    }
+    .record-card[data-rank="2"] {
+      --accent-color: #b8c8e0;
+      background: linear-gradient(110deg, rgba(184,200,224,.07) 0%, rgba(10,15,30,.8) 60%);
+      border-color: rgba(184,200,224,.22);
+    }
+    .record-card[data-rank="3"] {
+      --accent-color: var(--bronze);
+      background: linear-gradient(110deg, rgba(205,127,50,.07) 0%, rgba(10,15,30,.8) 60%);
+      border-color: rgba(205,127,50,.22);
+    }
+
+    /* RANK BADGE */
+    .rank-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.07);
+      flex-shrink: 0;
+    }
+
+    .rank-number {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .rank-hash {
+      font-family: var(--font-mono);
+      font-size: .48rem;
+      letter-spacing: .12em;
+      color: var(--text-dim);
+      margin-bottom: 1px;
+    }
+
+    /* Rank colors */
+    [data-rank="1"]  .rank-number { color: var(--gold);   filter: drop-shadow(0 0 8px var(--gold)); }
+    [data-rank="2"]  .rank-number { color: var(--silver); filter: drop-shadow(0 0 6px var(--silver)); }
+    [data-rank="3"]  .rank-number { color: var(--bronze); filter: drop-shadow(0 0 6px var(--bronze)); }
+    [data-rank="4"]  .rank-number,
+    [data-rank="5"]  .rank-number,
+    [data-rank="6"]  .rank-number,
+    [data-rank="7"]  .rank-number,
+    [data-rank="8"]  .rank-number,
+    [data-rank="9"]  .rank-number,
+    [data-rank="10"] .rank-number { color: var(--text-dim); }
+
+    /* PLAYER INFO */
+    .player-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .player-name {
+      font-family: var(--font-title);
+      font-size: clamp(1.25rem, 3.5vw, 1.7rem);
+      letter-spacing: .05em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    [data-rank="1"] .player-name {
+      background: linear-gradient(90deg, var(--neon-yellow), #fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 8px rgba(255,229,0,.4));
+    }
+
+    .player-country {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .flag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Country → dot color mapping */
+    .flag-France  { background: #1a6ec5; box-shadow: 0 0 5px #1a6ec5; }
+    .flag-Brazil  { background: #2ecc3b; box-shadow: 0 0 5px #2ecc3b; }
+    .flag-China   { background: #e83030; box-shadow: 0 0 5px #e83030; }
+
+    /* TIME */
+    .time-display {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .time-value {
+      font-family: var(--font-mono);
+      font-size: clamp(.95rem, 2.5vw, 1.22rem);
+      font-weight: 700;
+      color: var(--neon-cyan);
+      letter-spacing: .06em;
+      filter: drop-shadow(0 0 6px rgba(0,240,255,.5));
+      white-space: nowrap;
+    }
+
+    [data-rank="1"] .time-value {
+      color: var(--neon-yellow);
+      filter: drop-shadow(0 0 10px rgba(255,229,0,.7));
+    }
+
+    .time-label {
+      font-size: .58rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* Crown for #1 */
+    .crown-icon {
+      position: absolute;
+      top: -2px;
+      right: 16px;
+      font-size: 1.1rem;
+      filter: drop-shadow(0 0 10px var(--neon-yellow));
+      animation: float-crown 3s ease-in-out infinite;
+    }
+
+    @keyframes float-crown {
+      0%,100% { transform: translateY(0) rotate(-5deg); }
+      50%      { transform: translateY(-5px) rotate(5deg); }
+    }
+
+    /* Shimmer line across top of #1 card */
+    [data-rank="1"] .shimmer {
+      display: block;
+      position: absolute;
+      top: 0; left: -100%; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--neon-yellow), transparent);
+      animation: shimmer 3s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { left: -100%; }
+      100% { left: 200%; }
+    }
+
+    .shimmer { display: none; }
+
+    /* =========================================================
+       FOOTER
+    ========================================================= */
+    .footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 2rem 1rem 3rem;
+      border-top: 1px solid rgba(255,255,255,.05);
+    }
+
+    .footer-text {
+      font-size: .75rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .footer-text span {
+      color: var(--neon-pink);
+      filter: drop-shadow(0 0 5px var(--neon-pink));
+    }
+
+    /* =========================================================
+       ANIMATIONS
+    ========================================================= */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       SCROLLBAR
+    ========================================================= */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--neon-pink); border-radius: 3px; }
+
+    /* =========================================================
+       RESPONSIVE
+    ========================================================= */
+    @media (max-width: 600px) {
+      .navbar { padding: 0 1.2rem; }
+
+      .record-card {
+        grid-template-columns: 44px 1fr auto;
+        gap: .9rem;
+        padding: .9rem 1rem;
+      }
+
+      .rank-badge { width: 40px; height: 40px; }
+      .rank-number { font-size: .9rem; }
+
+      .hero-stats { gap: 1.5rem; }
+
+      .crown-icon { right: 8px; font-size: .9rem; }
+    }
+
+    /* =========================================================
+       FLOATING PARTICLES (injected via JS)
+    ========================================================= */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      border-radius: 50%;
+      animation: drift linear infinite;
+      z-index: 1;
+    }
+
+    @keyframes drift {
+      0%   { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: .5; }
+      100% { transform: translateY(-10vh) translateX(var(--dx)) scale(.4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     🎨 CANVAS BACKGROUND
+============================================================ -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ============================================================
+     🧭 NAVBAR
+============================================================ -->
+<nav class="navbar">
+  <div class="nav-logo">🛹 SubSurf Records</div>
+  <div class="nav-badge">No Coin Mode</div>
+</nav>
+
+<!-- ============================================================
+     🏆 HERO
+============================================================ -->
+<header class="hero">
+  <p class="hero-eyebrow">⚡ Classement Mondial Officiel</p>
+  <h1 class="hero-title">
+    <div class="line1">No Coin</div>
+    <div class="line2">World Records</div>
+  </h1>
+  <p class="hero-sub">Les meilleurs joueurs mondiaux de Subway Surfers en mode No Coin, classés par temps de survie.</p>
+  <div class="hero-divider"></div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="hero-stat-val">10</span>
+      <span class="hero-stat-label">Joueurs</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-val">3</span>
+      <span class="hero-stat-label">Nations</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-val">3H+</span>
+      <span class="hero-stat-label">Record</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+     📋 LEADERBOARD
+     ✏️  Pour modifier un record :
+         1. Changez data-hours / data-minutes / data-seconds
+         2. Changez le texte dans .player-name
+         3. Changez data-country ET la class .flag-XXX
+         4. Changez le contenu de .player-country (emoji + texte)
+============================================================ -->
+<main class="section-leaderboard">
+  <div class="section-header">
+    <h2 class="section-title">TOP 10</h2>
+    <p class="section-sub">Classement par durée de survie · Aucune pièce ramassée</p>
+  </div>
+
+  <div class="leaderboard" id="leaderboard">
+
+    <!-- ══════════════════════════════════════
+         🥇 RANG 1
+         ✏️  Pseudo    → .player-name
+         ✏️  Temps     → data-hours / data-minutes / data-seconds
+         ✏️  Pays      → data-country + class flag-XXX + texte
+    ══════════════════════════════════════ -->
+    <div class="record-card" data-rank="1" style="--i:0"
+         data-hours="3" data-minutes="11" data-seconds="54" data-country="France">
+      <span class="shimmer"></span>
+      <span class="crown-icon">👑</span>
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">1</span></div>
+      <div class="player-info">
+        <div class="player-name">BILEL</div>
+        <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
+      </div>
+      <div class="time-display">
+        <div class="time-value"></div><!-- rempli par JS -->
+        <div class="time-label">Survie</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ RANG 2 ══ -->
+    <div class="record-card" data-rank="2" style="--i:1"
+         data-hours="2" data-minutes="42" data-seconds="57" data-country="Brazil">
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">2</span></div>
+      <div class="player-info">
+        <div class="player-name">GV</div>
+        <div class="player-country"><span class="flag-dot flag-Brazil"></span>🇧🇷 Brazil</div>
+      </div>
+      <div class="time-display">
+        <div class="time-value"></div>
+        <div class="time-label">Survie</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ RANG 3 ══ -->
+    <div class="record-card" data-rank="3" style="--i:2"
+         data-hours="2" data-minutes="23" data-seconds="16" data-country="Brazil">
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">3</span></div>
+      <div class="player-info">
+        <div class="player-name">HgFinalBoss</div>
+        <div class="player-country"><span class="flag-dot flag-Brazil"></span>🇧🇷 Brazil</div>
+      </div>
+      <div class="time-display">
+        <div class="time-value"></div>
+        <div class="time-label">Survie</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ RANG 4 ══ -->
+    <div class="record-card" data-rank="4" style="--i:3"
+         data-hours="2" data-minutes="23" data-seconds="1" data-country="France">
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">4</span></div>
+      <div class="player-info">
+        <div class="player-name">Anatole</div>
+        <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
+      </div>
+      <div class="time-display">
+        <div class="time-value"></div>
+        <div class="time-label">Survie</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ RANG 5 ══ -->
+    <div class="record-card" data-rank="5" style="--i:4"
+         data-hours="2" data-minutes="12" data-seconds="32" data-country="Brazil">
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">5</span></div>
+      <div class="player-info">
+        <div class="player-name">Deduda</div>
+        <div class="player-country"><span class="flag-dot flag-Brazil"></span>🇧🇷 Brazil</div>
+      </div>
+      <div class="time-display">
+        <div class="time-value"></div>
+        <div class="time-label">Survie</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ RANG 6 ══ -->
+    <div class="record-card" data-rank="6" style="--i:5"
+         data-hours="2" data-minutes="10" data-seconds="41" data-country="Brazil">
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">6</span></div>
+      <div class="player-info">
+        <div class="player-name">Blindado</div>
+        <div class="player-country"><span class="flag-dot flag-Brazil"></span>🇧🇷 Brazil</div>
+      </div>
+      <div class="time-display">
+        <div class="time-value"></div>
+        <div class="time-label">Survie</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ RANG 7 ══ -->
+    <div class="record-card" data-rank="7" style="--i:6"
+         data-hours="1" data-minutes="59" data-seconds="4" data-country="France">
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">7</span></div>
+      <div class="player-info">
+        <div class="player-name">Floixxy</div>
+        <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
+      </div>
+      <div class="time-display">
+        <div class="time-value"></div>
+        <div class="time-label">Survie</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ RANG 8 ══ -->
+    <div class="record-card" data-rank="8" style="--i:7"
+         data-hours="1" data-minutes="51" data-seconds="18" data-country="France">
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">8</span></div>
+      <div class="player-info">
+        <div class="player-name">Blkzz</div>
+        <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
+      </div>
+      <div class="time-display">
+        <div class="time-value"></div>
+        <div class="time-label">Survie</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ RANG 9 ══ -->
+    <div class="record-card" data-rank="9" style="--i:8"
+         data-hours="1" data-minutes="51" data-seconds="0" data-country="China">
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">9</span></div>
+      <div class="player-info">
+        <div class="player-name">D STAR</div>
+        <div class="player-country"><span class="flag-dot flag-China"></span>🇨🇳 China</div>
+      </div>
+      <div class="time-display">
+        <div class="time-value"></div>
+        <div class="time-label">Survie</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ RANG 10 ══ -->
+    <div class="record-card" data-rank="10" style="--i:9"
+         data-hours="1" data-minutes="48" data-seconds="0" data-country="France">
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">10</span></div>
+      <div class="player-info">
+        <div class="player-name">ENZO</div>
+        <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
+      </div>
+      <div class="time-display">
+        <div class="time-value"></div>
+        <div class="time-label">Survie</div>
+      </div>
+    </div>
+
+  </div><!-- /leaderboard -->
+</main>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer class="footer">
+  <p class="footer-text">Subway Surfers · No Coin Records · <span>Community Leaderboard</span></p>
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+/* ─────────────────────────────────────────────
+   1. FORMAT TIME VALUES (reads data-attributes)
+───────────────────────────────────────────── */
+document.querySelectorAll('.record-card').forEach(card => {
+  const h = parseInt(card.dataset.hours   || 0);
+  const m = parseInt(card.dataset.minutes || 0);
+  const s = parseInt(card.dataset.seconds || 0);
+
+  const hh = String(h).padStart(1,'');
+  const mm = String(m).padStart(2,'0');
+  const ss = String(s).padStart(2,'0');
+
+  let display = '';
+  if (h > 0) display += `${hh}H `;
+  display += `${mm}M`;
+  if (s > 0) display += ` ${ss}S`;
+
+  card.querySelector('.time-value').textContent = display;
+});
+
+/* ─────────────────────────────────────────────
+   2. ANIMATED BACKGROUND CANVAS
+───────────────────────────────────────────── */
+(function () {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, raf;
+
+  const RAIL_COUNT  = 4;
+  const PILLAR_COUNT= 8;
+  const STAR_COUNT  = 120;
+
+  const stars   = [];
+  const pillars = [];
+  let   speed   = 0;
+  let   targetSpeed = 2.2;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  /* Stars */
+  function initStars() {
+    stars.length = 0;
+    for (let i = 0; i < STAR_COUNT; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H * .55,
+        r: Math.random() * 1.4 + .3,
+        a: Math.random(),
+        tw: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  /* Pillars (urban silhouette) */
+  function initPillars() {
+    pillars.length = 0;
+    for (let i = 0; i < PILLAR_COUNT; i++) {
+      pillars.push({
+        x : (i / PILLAR_COUNT) * W + Math.random() * (W / PILLAR_COUNT),
+        w : 60 + Math.random() * 120,
+        h : H * (.2 + Math.random() * .35),
+        windows: []
+      });
+      const p = pillars[pillars.length-1];
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 3; c++) {
+          if (Math.random() > .35) {
+            p.windows.push({
+              col: c, row: r,
+              lit: Math.random() > .5,
+              flicker: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      }
+    }
+  }
+
+  let tick = 0;
+
+  function draw() {
+    tick++;
+    speed += (targetSpeed - speed) * .03;
+
+    ctx.clearRect(0,0,W,H);
+
+    /* Sky gradient */
+    const sky = ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,   '#03050d');
+    sky.addColorStop(.55, '#080b1a');
+    sky.addColorStop(1,   '#0c1228');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0,0,W,H);
+
+    /* Stars */
+    stars.forEach(s => {
+      s.tw += .012;
+      const alpha = s.a * (.6 + .4 * Math.sin(s.tw));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(200,220,255,${alpha})`;
+      ctx.fill();
+    });
+
+    /* Building silhouettes */
+    pillars.forEach(p => {
+      const bx = ((p.x - tick * speed * .05) % (W + 200) + W + 200) % (W + 200) - 100;
+
+      const grad = ctx.createLinearGradient(bx, H - p.h, bx, H);
+      grad.addColorStop(0, '#0d1428');
+      grad.addColorStop(1, '#060912');
+      ctx.fillStyle = grad;
+      ctx.fillRect(bx, H - p.h, p.w, p.h);
+
+      /* Windows */
+      const ww = 7, wh = 7, gx = 12, gy = 14, padx = 10, pady = 14;
+      p.windows.forEach(win => {
+        win.flicker += .04;
+        const lit = win.lit && Math.sin(win.flicker) > -.4;
+        if (!lit) return;
+        const wx = bx + padx + win.col * (ww + gx);
+        const wy = H - p.h + pady + win.row * (wh + gy);
+        const colors = ['rgba(255,229,0,.65)','rgba(255,200,80,.5)','rgba(120,200,255,.55)'];
+        const col    = colors[Math.floor(Math.random() * .01 + win.col) % 3];
+        ctx.fillStyle = col;
+        ctx.fillRect(wx, wy, ww, wh);
+      });
+    });
+
+    /* Ground gradient */
+    const ground = ctx.createLinearGradient(0, H*.72, 0, H);
+    ground.addColorStop(0, 'rgba(5,8,20,0)');
+    ground.addColorStop(1, '#030508');
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, H*.72, W, H*.28);
+
+    /* Rails (perspective) */
+    const vx = W / 2, vy = H * .62;
+    const railColors = [
+      'rgba(255,229,0,.55)',
+      'rgba(255,229,0,.3)',
+      'rgba(255,229,0,.18)',
+      'rgba(255,229,0,.09)',
+    ];
+    const railSpreads = [.12, .28, .46, .7];
+
+    railSpreads.forEach((sp, i) => {
+      const x1 = vx + (i % 2 === 0 ? -1 : 1) * sp * (W * .04);
+      const x2 = vx + (i % 2 === 0 ? -1 : 1) * sp * (W * .5);
+      ctx.beginPath();
+      ctx.moveTo(x1, vy);
+      ctx.lineTo(x2, H);
+      ctx.strokeStyle = railColors[Math.min(i, railColors.length-1)];
+      ctx.lineWidth   = i === 0 ? 1.5 : 1;
+      ctx.stroke();
+    });
+
+    /* Horizontal rail dashes (speed lines) */
+    const dashCount = 5;
+    for (let d = 0; d < dashCount; d++) {
+      const progress = ((tick * speed * .01 + d * (1 / dashCount)) % 1);
+      const y  = vy + (H - vy) * (progress * progress);
+      const xL = vx - (vx * .04 + (vx * .46) * progress * progress);
+      const xR = vx + (vx * .04 + (vx * .46) * progress * progress);
+      const alpha = progress * .6;
+      const w2    = (2 + 20 * progress * progress);
+      ctx.beginPath();
+      ctx.moveTo(xL, y); ctx.lineTo(xR, y);
+      ctx.strokeStyle = `rgba(255,229,0,${alpha})`;
+      ctx.lineWidth   = w2;
+      ctx.stroke();
+    }
+
+    /* Neon glow blobs */
+    [[W*.15, H*.4, '#FF2D78'], [W*.85, H*.35, '#00F0FF'], [W*.5, H*.85, '#FFE500']].forEach(([bx,by,c]) => {
+      const g = ctx.createRadialGradient(bx,by,0,bx,by,200);
+      g.addColorStop(0, c.replace(')', ',0.07)').replace('#','rgba(').replace(/(.{2})(.{2})(.{2})/,
+        (_,r,g2,b) => `rgba(${parseInt(r,16)},${parseInt(g2,16)},${parseInt(b,16)},0.07)`));
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.fillRect(bx-200,by-200,400,400);
+    });
+
+    raf = requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => { resize(); initStars(); initPillars(); });
+  resize(); initStars(); initPillars(); draw();
+})();
+
+/* ─────────────────────────────────────────────
+   3. FLOATING PARTICLES
+───────────────────────────────────────────── */
+(function spawnParticles() {
+  const colors = ['#FFE500','#FF2D78','#00F0FF','#39FF14'];
+  for (let i = 0; i < 22; i++) {
+    const el   = document.createElement('div');
+    el.className = 'particle';
+    const size = Math.random() * 4 + 2;
+    const col  = colors[Math.floor(Math.random() * colors.length)];
+    const dur  = 8 + Math.random() * 14;
+    const dx   = (Math.random() - .5) * 200;
+    el.style.cssText = `
+      width:${size}px; height:${size}px;
+      background:${col};
+      left:${Math.random() * 100}%;
+      bottom:0;
+      --dx:${dx}px;
+      animation-duration:${dur}s;
+      animation-delay:${Math.random() * -dur}s;
+      opacity:.7;
+      box-shadow:0 0 ${size*2}px ${col};
+    `;
+    document.body.appendChild(el);
+  }
+})();
+
+/* ─────────────────────────────────────────────
+   4. CARD TILT ON MOUSE MOVE (desktop)
+───────────────────────────────────────────── */
+document.querySelectorAll('.record-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect  = card.getBoundingClientRect();
+    const cx    = rect.left + rect.width  / 2;
+    const cy    = rect.top  + rect.height / 2;
+    const dx    = (e.clientX - cx) / (rect.width  / 2);
+    const dy    = (e.clientY - cy) / (rect.height / 2);
+    card.style.transform = `
+      translateY(-4px) scale(1.012)
+      perspective(600px)
+      rotateY(${dx * 4}deg)
+      rotateX(${-dy * 3}deg)
+    `;
+  });
+
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+});
+</script>
+
+</body>
+</html>
