@@ -613,16 +613,10 @@
     <p class="section-sub">Classement par durée de survie · Aucune pièce ramassée</p>
   </div>
 
-  <div class="leaderboard" id="leaderboard">
+<div class="leaderboard" id="leaderboard">
 
-    <!-- ══════════════════════════════════════
-         🥇 RANG 1
-         ✏️  Pseudo    → .player-name
-         ✏️  Temps     → data-hours / data-minutes / data-seconds
-         ✏️  Pays      → data-country + class flag-XXX + texte
-    ══════════════════════════════════════ -->
     <div class="record-card" data-rank="1" style="--i:0"
-         data-hours="3" data-minutes="11" data-seconds="54" data-country="France">
+         data-hours="3" data-minutes="11" data-seconds="0" data-country="France">
       <span class="shimmer"></span>
       <span class="crown-icon">👑</span>
       <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">1</span></div>
@@ -630,13 +624,9 @@
         <div class="player-name">BILEL</div>
         <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
       </div>
-      <div class="time-display">
-        <div class="time-value"></div><!-- rempli par JS -->
-        <div class="time-label">Survie</div>
-      </div>
+      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
     </div>
 
-    <!-- ══════════════════════════════════════ RANG 2 ══ -->
     <div class="record-card" data-rank="2" style="--i:1"
          data-hours="2" data-minutes="42" data-seconds="57" data-country="Brazil">
       <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">2</span></div>
@@ -644,123 +634,90 @@
         <div class="player-name">GV</div>
         <div class="player-country"><span class="flag-dot flag-Brazil"></span>🇧🇷 Brazil</div>
       </div>
-      <div class="time-display">
-        <div class="time-value"></div>
-        <div class="time-label">Survie</div>
-      </div>
+      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
     </div>
 
-    <!-- ══════════════════════════════════════ RANG 3 ══ -->
     <div class="record-card" data-rank="3" style="--i:2"
-         data-hours="2" data-minutes="23" data-seconds="16" data-country="Brazil">
+         data-hours="2" data-minutes="25" data-seconds="15" data-country="France">
       <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">3</span></div>
+      <div class="player-info">
+        <div class="player-name">Aquable</div>
+        <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
+      </div>
+      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
+    </div>
+
+    <div class="record-card" data-rank="4" style="--i:3"
+         data-hours="2" data-minutes="23" data-seconds="16" data-country="Brazil">
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">4</span></div>
       <div class="player-info">
         <div class="player-name">HgFinalBoss</div>
         <div class="player-country"><span class="flag-dot flag-Brazil"></span>🇧🇷 Brazil</div>
       </div>
-      <div class="time-display">
-        <div class="time-value"></div>
-        <div class="time-label">Survie</div>
-      </div>
+      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
     </div>
 
-    <!-- ══════════════════════════════════════ RANG 4 ══ -->
-    <div class="record-card" data-rank="4" style="--i:3"
+    <div class="record-card" data-rank="5" style="--i:4"
          data-hours="2" data-minutes="23" data-seconds="1" data-country="France">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">4</span></div>
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">5</span></div>
       <div class="player-info">
         <div class="player-name">Anatole</div>
         <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
       </div>
-      <div class="time-display">
-        <div class="time-value"></div>
-        <div class="time-label">Survie</div>
-      </div>
+      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
     </div>
 
-    <!-- ══════════════════════════════════════ RANG 5 ══ -->
-    <div class="record-card" data-rank="5" style="--i:4"
+    <div class="record-card" data-rank="6" style="--i:5"
          data-hours="2" data-minutes="12" data-seconds="32" data-country="Brazil">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">5</span></div>
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">6</span></div>
       <div class="player-info">
         <div class="player-name">Deduda</div>
         <div class="player-country"><span class="flag-dot flag-Brazil"></span>🇧🇷 Brazil</div>
       </div>
-      <div class="time-display">
-        <div class="time-value"></div>
-        <div class="time-label">Survie</div>
-      </div>
+      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
     </div>
 
-    <!-- ══════════════════════════════════════ RANG 6 ══ -->
-    <div class="record-card" data-rank="6" style="--i:5"
+    <div class="record-card" data-rank="7" style="--i:6"
          data-hours="2" data-minutes="10" data-seconds="41" data-country="Brazil">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">6</span></div>
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">7</span></div>
       <div class="player-info">
         <div class="player-name">Blindado</div>
         <div class="player-country"><span class="flag-dot flag-Brazil"></span>🇧🇷 Brazil</div>
       </div>
-      <div class="time-display">
-        <div class="time-value"></div>
-        <div class="time-label">Survie</div>
-      </div>
+      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
     </div>
 
-    <!-- ══════════════════════════════════════ RANG 7 ══ -->
-    <div class="record-card" data-rank="7" style="--i:6"
+    <div class="record-card" data-rank="8" style="--i:7"
          data-hours="1" data-minutes="59" data-seconds="4" data-country="France">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">7</span></div>
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">8</span></div>
       <div class="player-info">
         <div class="player-name">Floixxy</div>
         <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
       </div>
-      <div class="time-display">
-        <div class="time-value"></div>
-        <div class="time-label">Survie</div>
-      </div>
+      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
     </div>
 
-    <!-- ══════════════════════════════════════ RANG 8 ══ -->
-    <div class="record-card" data-rank="8" style="--i:7"
+    <div class="record-card" data-rank="9" style="--i:8"
          data-hours="1" data-minutes="51" data-seconds="18" data-country="France">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">8</span></div>
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">9</span></div>
       <div class="player-info">
         <div class="player-name">Blkzz</div>
         <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
       </div>
-      <div class="time-display">
-        <div class="time-value"></div>
-        <div class="time-label">Survie</div>
-      </div>
+      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
     </div>
 
-    <!-- ══════════════════════════════════════ RANG 9 ══ -->
-    <div class="record-card" data-rank="9" style="--i:8"
+    <div class="record-card" data-rank="10" style="--i:9"
          data-hours="1" data-minutes="51" data-seconds="0" data-country="China">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">9</span></div>
+      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">10</span></div>
       <div class="player-info">
         <div class="player-name">D STAR</div>
         <div class="player-country"><span class="flag-dot flag-China"></span>🇨🇳 China</div>
       </div>
-      <div class="time-display">
-        <div class="time-value"></div>
-        <div class="time-label">Survie</div>
-      </div>
+      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
     </div>
 
-    <!-- ══════════════════════════════════════ RANG 10 ══ -->
-    <div class="record-card" data-rank="10" style="--i:9"
-         data-hours="1" data-minutes="48" data-seconds="0" data-country="France">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">10</span></div>
-      <div class="player-info">
-        <div class="player-name">ENZO</div>
-        <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
-      </div>
-      <div class="time-display">
-        <div class="time-value"></div>
-        <div class="time-label">Survie</div>
-      </div>
-    </div>
+</div>
 
   </div><!-- /leaderboard -->
 </main>
