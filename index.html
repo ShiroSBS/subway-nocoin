@@ -1,4 +1,4 @@
-)<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -539,6 +539,79 @@
     }
 
     /* =========================================================
+       FILTER BUTTONS
+    ========================================================= */
+    .filter-bar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 2.2rem;
+    }
+
+    .filter-btn {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      padding: 10px 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(10,15,30,.7);
+      color: var(--text-dim);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: color .25s, border-color .25s, box-shadow .25s, transform .18s;
+    }
+
+    .filter-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,229,0,.08), transparent);
+      opacity: 0;
+      transition: opacity .25s;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(255,229,0,.3);
+      transform: translateY(-2px);
+    }
+
+    .filter-btn:hover::before { opacity: 1; }
+
+    .filter-btn.active {
+      color: var(--neon-yellow);
+      border-color: var(--neon-yellow);
+      background: rgba(255,229,0,.08);
+      box-shadow: 0 0 18px rgba(255,229,0,.35),
+                  0 0 40px rgba(255,229,0,.12),
+                  inset 0 0 16px rgba(255,229,0,.06);
+    }
+
+    .filter-btn.active.france {
+      color: var(--neon-cyan);
+      border-color: var(--neon-cyan);
+      background: rgba(0,240,255,.07);
+      box-shadow: 0 0 18px rgba(0,240,255,.35),
+                  0 0 40px rgba(0,240,255,.12),
+                  inset 0 0 16px rgba(0,240,255,.06);
+    }
+
+    /* Leaderboard transition */
+    .leaderboard {
+      transition: opacity .22s ease, transform .22s ease;
+    }
+
+    .leaderboard.switching {
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+    }
+
+    /* =========================================================
        FLOATING PARTICLES (injected via JS)
     ========================================================= */
     .particle {
@@ -568,7 +641,7 @@
      🧭 NAVBAR
 ============================================================ -->
 <nav class="navbar">
-  <div class="nav-logo">🛹 Subway Surfers Records</div>
+  <div class="nav-logo">🛹 SubSurf Records</div>
   <div class="nav-badge">No Coin Mode</div>
 </nav>
 
@@ -610,115 +683,20 @@
 <main class="section-leaderboard">
   <div class="section-header">
     <h2 class="section-title">TOP 10</h2>
-    <p class="section-sub">Classement par durée de survie · Aucune pièce ramassée</p>
+    <p class="section-sub" id="section-sub">Classement mondial · Aucune pièce ramassée</p>
   </div>
 
-<div class="leaderboard" id="leaderboard">
+  <!-- ══════════════════════════════════════
+       BOUTONS FILTRE
+       ✏️  Pour renommer : changez le texte dans les boutons
+  ══════════════════════════════════════ -->
+  <div class="filter-bar">
+    <button class="filter-btn active" id="btn-global" onclick="switchTab('global')">🌍 Global</button>
+    <button class="filter-btn france"  id="btn-france" onclick="switchTab('france')">🇫🇷 France</button>
+  </div>
 
-    <div class="record-card" data-rank="1" style="--i:0"
-         data-hours="3" data-minutes="11" data-seconds="0" data-country="France">
-      <span class="shimmer"></span>
-      <span class="crown-icon">👑</span>
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">1</span></div>
-      <div class="player-info">
-        <div class="player-name">BILEL</div>
-        <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
-      </div>
-      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
-    </div>
-
-    <div class="record-card" data-rank="2" style="--i:1"
-         data-hours="2" data-minutes="42" data-seconds="57" data-country="Brazil">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">2</span></div>
-      <div class="player-info">
-        <div class="player-name">GV</div>
-        <div class="player-country"><span class="flag-dot flag-Brazil"></span>🇧🇷 Brazil</div>
-      </div>
-      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
-    </div>
-
-    <div class="record-card" data-rank="3" style="--i:2"
-         data-hours="2" data-minutes="25" data-seconds="15" data-country="France">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">3</span></div>
-      <div class="player-info">
-        <div class="player-name">Aquable</div>
-        <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
-      </div>
-      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
-    </div>
-
-    <div class="record-card" data-rank="4" style="--i:3"
-         data-hours="2" data-minutes="23" data-seconds="16" data-country="Brazil">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">4</span></div>
-      <div class="player-info">
-        <div class="player-name">HgFinalBoss</div>
-        <div class="player-country"><span class="flag-dot flag-Brazil"></span>🇧🇷 Brazil</div>
-      </div>
-      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
-    </div>
-
-    <div class="record-card" data-rank="5" style="--i:4"
-         data-hours="2" data-minutes="23" data-seconds="1" data-country="France">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">5</span></div>
-      <div class="player-info">
-        <div class="player-name">Anatole</div>
-        <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
-      </div>
-      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
-    </div>
-
-    <div class="record-card" data-rank="6" style="--i:5"
-         data-hours="2" data-minutes="12" data-seconds="32" data-country="Brazil">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">6</span></div>
-      <div class="player-info">
-        <div class="player-name">Deduda</div>
-        <div class="player-country"><span class="flag-dot flag-Brazil"></span>🇧🇷 Brazil</div>
-      </div>
-      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
-    </div>
-
-    <div class="record-card" data-rank="7" style="--i:6"
-         data-hours="2" data-minutes="10" data-seconds="41" data-country="Brazil">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">7</span></div>
-      <div class="player-info">
-        <div class="player-name">Blindado</div>
-        <div class="player-country"><span class="flag-dot flag-Brazil"></span>🇧🇷 Brazil</div>
-      </div>
-      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
-    </div>
-
-    <div class="record-card" data-rank="8" style="--i:7"
-         data-hours="1" data-minutes="59" data-seconds="4" data-country="France">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">8</span></div>
-      <div class="player-info">
-        <div class="player-name">Floixxy</div>
-        <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
-      </div>
-      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
-    </div>
-
-    <div class="record-card" data-rank="9" style="--i:8"
-         data-hours="1" data-minutes="51" data-seconds="18" data-country="France">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">9</span></div>
-      <div class="player-info">
-        <div class="player-name">Blkzz</div>
-        <div class="player-country"><span class="flag-dot flag-France"></span>🇫🇷 France</div>
-      </div>
-      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
-    </div>
-
-    <div class="record-card" data-rank="10" style="--i:9"
-         data-hours="1" data-minutes="51" data-seconds="0" data-country="China">
-      <div class="rank-badge"><span class="rank-hash">#</span><span class="rank-number">10</span></div>
-      <div class="player-info">
-        <div class="player-name">D STAR</div>
-        <div class="player-country"><span class="flag-dot flag-China"></span>🇨🇳 China</div>
-      </div>
-      <div class="time-display"><div class="time-value"></div><div class="time-label">Survie</div></div>
-    </div>
-
-</div>
-
+  <div class="leaderboard" id="leaderboard">
+    <!-- Cartes injectées dynamiquement par JS -->
   </div><!-- /leaderboard -->
 </main>
 
@@ -733,25 +711,142 @@
      JAVASCRIPT
 ============================================================ -->
 <script>
-/* ─────────────────────────────────────────────
-   1. FORMAT TIME VALUES (reads data-attributes)
-───────────────────────────────────────────── */
-document.querySelectorAll('.record-card').forEach(card => {
-  const h = parseInt(card.dataset.hours   || 0);
-  const m = parseInt(card.dataset.minutes || 0);
-  const s = parseInt(card.dataset.seconds || 0);
+/* ═══════════════════════════════════════════════════════════
+   ✏️  DONNÉES DES CLASSEMENTS — MODIFIER ICI FACILEMENT
+   Format : { name, h, m, s, country, flag, emoji }
+   country = clé CSS (.flag-France / .flag-Brazil / .flag-China)
+═══════════════════════════════════════════════════════════ */
 
-  const hh = String(h).padStart(1,'');
-  const mm = String(m).padStart(2,'0');
-  const ss = String(s).padStart(2,'0');
+const DATA = {
 
-  let display = '';
-  if (h > 0) display += `${hh}H `;
-  display += `${mm}M`;
-  if (s > 0) display += ` ${ss}S`;
+  /* ── TOP GLOBAL ─────────────────────────────────────────── */
+  global: [
+    { name: 'BILEL',       h:3, m:11, s:54, country:'France', emoji:'🇫🇷' },
+    { name: 'GV',          h:2, m:42, s:57, country:'Brazil', emoji:'🇧🇷' },
+    { name: 'Aquable',     h:2, m:25, s:15, country:'France', emoji:'🇫🇷' },
+    { name: 'HgFinalBoss', h:2, m:23, s:16, country:'Brazil', emoji:'🇧🇷' },
+    { name: 'Anatole',     h:2, m:23, s: 1, country:'France', emoji:'🇫🇷' },
+    { name: 'Deduda',      h:2, m:12, s:32, country:'Brazil', emoji:'🇧🇷' },
+    { name: 'Blindado',    h:2, m:10, s:41, country:'Brazil', emoji:'🇧🇷' },
+    { name: 'Floixxy',     h:1, m:59, s: 4, country:'France', emoji:'🇫🇷' },
+    { name: 'Blkzz',       h:1, m:51, s:18, country:'France', emoji:'🇫🇷' },
+    { name: 'D STAR',      h:1, m:51, s: 0, country:'China',  emoji:'🇨🇳' },
+  ],
 
-  card.querySelector('.time-value').textContent = display;
-});
+  /* ── TOP FRANCE ──────────────────────────────────────────── */
+  france: [
+    { name: 'Bilel',     h:3, m:11, s:54, country:'France', emoji:'🇫🇷' },
+    { name: 'Aquable',   h:2, m:25, s:15, country:'France', emoji:'🇫🇷' },
+    { name: 'Anatole',   h:2, m:23, s: 1, country:'France', emoji:'🇫🇷' },
+    { name: 'Floixxy',   h:1, m:59, s: 4, country:'France', emoji:'🇫🇷' },
+    { name: 'Blkzz',     h:1, m:51, s:18, country:'France', emoji:'🇫🇷' },
+    { name: 'Enzo',      h:1, m:48, s:40, country:'France', emoji:'🇫🇷' },
+    { name: 'Piroxx',    h:1, m:45, s: 4, country:'France', emoji:'🇫🇷' },
+    { name: 'Floqerrr',  h:1, m:44, s: 3, country:'France', emoji:'🇫🇷' },
+    { name: "B'",        h:1, m:38, s:20, country:'France', emoji:'🇫🇷' },
+    { name: 'Mzk',       h:1, m:35, s: 9, country:'France', emoji:'🇫🇷' },
+  ],
+
+};
+
+/* ─────────────────────────────────────────────────────────────
+   FORMAT TEMPS
+───────────────────────────────────────────────────────────── */
+function formatTime(h, m, s) {
+  let t = '';
+  if (h > 0) t += `${h}H `;
+  t += `${String(m).padStart(2,'0')}M`;
+  if (s > 0) t += ` ${String(s).padStart(2,'0')}S`;
+  return t;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   GÉNÈRE LES CARTES HTML
+───────────────────────────────────────────────────────────── */
+function buildCards(tab) {
+  const records = DATA[tab];
+  return records.map((r, i) => {
+    const rank   = i + 1;
+    const rankClass = rank <= 3 ? `rank-top-${rank}` : '';
+    const crown  = rank === 1 ? '<span class="crown-icon">👑</span>' : '';
+    const shimmer= rank === 1 ? '<span class="shimmer"></span>' : '';
+    return `
+      <div class="record-card ${rankClass}" data-rank="${rank}" style="--i:${i}">
+        ${shimmer}${crown}
+        <div class="rank-badge">
+          <span class="rank-hash">#</span>
+          <span class="rank-number">${rank}</span>
+        </div>
+        <div class="player-info">
+          <div class="player-name">${r.name}</div>
+          <div class="player-country">
+            <span class="flag-dot flag-${r.country}"></span>
+            ${r.emoji} ${r.country}
+          </div>
+        </div>
+        <div class="time-display">
+          <div class="time-value">${formatTime(r.h, r.m, r.s)}</div>
+          <div class="time-label">Survie</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ATTACHE TILT 3D AUX CARTES
+───────────────────────────────────────────────────────────── */
+function attachTilt() {
+  document.querySelectorAll('.record-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const dx   = (e.clientX - rect.left - rect.width  / 2) / (rect.width  / 2);
+      const dy   = (e.clientY - rect.top  - rect.height / 2) / (rect.height / 2);
+      card.style.transform = `translateY(-4px) scale(1.012) perspective(600px) rotateY(${dx*4}deg) rotateX(${-dy*3}deg)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  });
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SWITCH TAB avec animation
+───────────────────────────────────────────────────────────── */
+let currentTab = 'global';
+
+function switchTab(tab) {
+  if (tab === currentTab) return;
+  currentTab = tab;
+
+  const board  = document.getElementById('leaderboard');
+  const btnG   = document.getElementById('btn-global');
+  const btnF   = document.getElementById('btn-france');
+  const sub    = document.getElementById('section-sub');
+
+  /* Boutons actifs */
+  btnG.classList.toggle('active',  tab === 'global');
+  btnG.classList.toggle('france',  false);
+  btnF.classList.toggle('active',  tab === 'france');
+  btnF.classList.toggle('france',  tab === 'france');
+
+  /* Sous-titre */
+  sub.textContent = tab === 'global'
+    ? 'Classement mondial · Aucune pièce ramassée'
+    : 'Classement France · Aucune pièce ramassée';
+
+  /* Animation sortie */
+  board.classList.add('switching');
+
+  setTimeout(() => {
+    board.innerHTML = buildCards(tab);
+    board.classList.remove('switching');
+    attachTilt();
+  }, 230);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   INIT — charge le TOP GLOBAL au démarrage
+───────────────────────────────────────────────────────────── */
+document.getElementById('leaderboard').innerHTML = buildCards('global');
+attachTilt();
 
 /* ─────────────────────────────────────────────
    2. ANIMATED BACKGROUND CANVAS
@@ -910,11 +1005,15 @@ document.querySelectorAll('.record-card').forEach(card => {
     }
 
     /* Neon glow blobs */
-    [[W*.15, H*.4, '#FF2D78'], [W*.85, H*.35, '#00F0FF'], [W*.5, H*.85, '#FFE500']].forEach(([bx,by,c]) => {
+    const glowBlobs = [
+      [W*.15, H*.4,  'rgba(255,45,120,0.07)'],
+      [W*.85, H*.35, 'rgba(0,240,255,0.07)'],
+      [W*.5,  H*.85, 'rgba(255,229,0,0.07)']
+    ];
+    glowBlobs.forEach(([bx,by,col]) => {
       const g = ctx.createRadialGradient(bx,by,0,bx,by,200);
-      g.addColorStop(0, c.replace(')', ',0.07)').replace('#','rgba(').replace(/(.{2})(.{2})(.{2})/,
-        (_,r,g2,b) => `rgba(${parseInt(r,16)},${parseInt(g2,16)},${parseInt(b,16)},0.07)`));
-      g.addColorStop(1, 'transparent');
+      g.addColorStop(0, col);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g;
       ctx.fillRect(bx-200,by-200,400,400);
     });
@@ -953,28 +1052,7 @@ document.querySelectorAll('.record-card').forEach(card => {
   }
 })();
 
-/* ─────────────────────────────────────────────
-   4. CARD TILT ON MOUSE MOVE (desktop)
-───────────────────────────────────────────── */
-document.querySelectorAll('.record-card').forEach(card => {
-  card.addEventListener('mousemove', e => {
-    const rect  = card.getBoundingClientRect();
-    const cx    = rect.left + rect.width  / 2;
-    const cy    = rect.top  + rect.height / 2;
-    const dx    = (e.clientX - cx) / (rect.width  / 2);
-    const dy    = (e.clientY - cy) / (rect.height / 2);
-    card.style.transform = `
-      translateY(-4px) scale(1.012)
-      perspective(600px)
-      rotateY(${dx * 4}deg)
-      rotateX(${-dy * 3}deg)
-    `;
-  });
 
-  card.addEventListener('mouseleave', () => {
-    card.style.transform = '';
-  });
-});
 </script>
 
 </body>
